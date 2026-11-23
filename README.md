@@ -1,53 +1,61 @@
-# yu-auto-reply 自动回复
+# yu-auto-reply —— 开源多平台监控与 AI 自动回复工具
 
-> 作者：[程序员鱼皮](https://github.com/liyupi)
-> 
-> 编程学习圈：[编程导航知识星球](https://yupi.icu)
+<p align="center">
+  基于 Java Spring Boot 打造的可扩展消息监控与智能答疑工具，通过解耦监控者与回答者，轻松实现 7x24 小时自动化 AI 客服
+</p>
 
-[toc]
+<p align="center">
+  <a href="http://dogyupi.com/">作者：程序员鱼皮</a> ·
+  <a href="https://www.codefather.cn/course/1966420016440999938">配套实战课程</a> ·
+  <a href="https://www.bilibili.com/video/BV1WX4y1o7aL">B 站演示视频</a> ·
+  <a href="https://www.codefather.cn">编程导航</a>
+</p>
 
-基于 Java Spring Boot 的平台监控及自动回复工具，支持灵活地配置多个监控任务，支持一键部署！
+<p align="center">
+  <a href="#-项目简介">项目简介</a> ·
+  <a href="#-核心特性">核心特性</a> ·
+  <a href="#-快速启动">快速启动</a> ·
+  <a href="#-一键部署">一键部署</a> ·
+  <a href="#-架构设计">架构设计</a> ·
+  <a href="#-二次开发与扩展">二次开发</a> ·
+  <a href="#-常见问题-faq">常见问题 FAQ</a> ·
+  <a href="#-学习与生态资源">学习资源</a>
+</p>
 
-演示视频：https://www.bilibili.com/video/BV1WX4y1o7aL
+---
 
-![](doc/演示.png)
+## ✨ 项目简介
 
-本项目采用多种设计模式，解耦监控者及回答者，可以灵活配置多个不同平台的监控，并绑定不同类型的自动回复。
+`yu-auto-reply` 是由 [程序员鱼皮](http://dogyupi.com/) 开源的一款基于 Java Spring Boot 的平台消息监控与 AI 自动回复工具。在运营技术社区、知识付费圈子或日常客服群时，维护者往往需要持续回复大量重复性或基础性的提问。本项目将「监听新问题」与「生成回复内容」拆分为独立职责，借助 Spring Scheduler 定时调度任务，帮助个人开发者和团队低成本搭建一套 7x24 小时在线的智能自动回复系统。
 
-🙏🏻 大家喜欢这个项目的话，感谢动手点点 star，后面作者可能会官方提供更多的平台监控支持。
+你可以先观看 [B 站项目演示视频](https://www.bilibili.com/video/BV1WX4y1o7aL)，直观了解系统自动发现提问并触发 OpenAI 生成回答的完整流程。
 
-## 功能特性
+![yu-auto-reply AI 自动回复工具运行效果演示](doc/演示.png)
 
-### 监控能力
+如果这个开源项目为你节省了运营时间，或者给你带来了架构设计上的启发，欢迎顺手点亮右上角的 Star 支持，后续也有助于更多开发者发现并共建更多平台的监控适配器。
 
-- 知识星球提问监控
-- 默认监控（模拟数据）
+---
 
-### 回复能力
+## 🌟 核心特性
 
-- OpenAI 回答（支持自选模型，比如 gpt-4）
-- 默认监控（模拟数据）
+为了兼顾开箱即用的体验与长期维护的灵活性，`yu-auto-reply` 在监控对接、AI 回答、任务编排与云端部署四个维度都做了清晰的分层设计。
 
-### 配置能力
+| 能力模块 | 核心功能说明 | 适用场景与价值 |
+| --- | --- | --- |
+| 多平台监控能力 | 内置知识星球提问监控器与默认模拟数据监控器 | 快速接入知识星球自动答疑，同时支持本地无外部依赖调试 |
+| 智能回复能力 | 内置 OpenAI 回答器（支持自由切换 `gpt-4` 等模型）与默认模拟回答器 | 结合大模型实现高质量自动回复，也便于低成本验证任务链路 |
+| 灵活多任务配置 | 支持在 YAML 中声明多个独立任务，并为每个任务分别绑定监控者、回答者与 Cron 周期 | 单套服务即可同时守护多个社区或不同频道，互不干扰 |
+| 轻量容器化部署 | 内置 `Dockerfile` 与 Railway 模板，支持通过环境变量动态覆盖配置 | 无需繁琐服务器运维，几分钟即可上线稳定运行的自动化机器人 |
 
-- 支持配置多个任务
-- 每个任务可以灵活指定监控和回答方式
+---
 
-### 部署能力
+## 🚀 快速启动
 
-- 支持 Docker 容器化部署
-- 支持 Railway 一键部署
-- 支持动态指定环境变量来改变配置
+下面介绍如何在本地环境中配置并启动 `yu-auto-reply`。整个流程只需完成配置文件修改与主类启动两个步骤。
 
-## 快速启动
+### 1. 修改 `application.yml` 配置文件
 
-1）修改 `application.yml` 配置，主要包含 3 部分：
-
-- openAI 配置（需要有一个 API Key）
-- 知识星球配置（需要自行获取 cookie）
-- 任务配置
-
-详细配置如下：
+打开项目中的 `application.yml`，根据自己的实际账号与业务需求填写三部分配置，包括 OpenAI API 凭证、知识星球平台参数以及定时监控任务列表。所有核心配置项均已预留环境变量占位符，本地直接修改或线上通过环境变量注入均可生效。
 
 ```yml
 # openAI 配置
@@ -72,63 +80,124 @@ task:
       cron: '0/30 * * * * ?' #执行周期
 ```
 
-2）直接运行主类 `MainApplication` 即可
+在准备参数时，你需要提前申请可用的 OpenAI API Key（或配置兼容 OpenAI 协议的中转接口），并从浏览器开发者工具中获取知识星球账号对应的 `cookie` 与目标社区的 `groupId`。
 
-## 一键部署
+### 2. 启动 Spring Boot 主程序
+
+完成配置检查后，在 IDE 中直接运行项目的主启动类 `MainApplication` 即可拉起定时任务调度器。服务启动后，系统会按照 `cron` 表达式周期性拉取新提问，并自动调用指定的大模型接口完成回复。
+
+---
+
+## 📦 一键部署
+
+如果你希望让自动回复机器人在云端 7x24 小时稳定运行，而不想自己维护云服务器和 Java 运行环境，可以直接使用项目内置的 Railway 云端部署模板，或者通过仓库根目录下的 `Dockerfile` 自行构建镜像部署。
 
 [![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/template/BMJMMm?referralCode=tKgj86)
 
-点击上述部署按钮后，会自动识别环境变量，改成自己的就可以了：
+点击上方 Railway 一键部署按钮后，平台会自动识别 `application.yml` 中预留的环境变量项。你只需在控制台界面中将 `OPENAI_API_KEY`、`ZSXQ_COOKIE`、`ZSXQ_GROUP_ID` 等变量替换为自己的实际值，即可完成上线。
 
-![](doc/env.png)
+![yu-auto-reply Railway 云端一键部署环境变量配置界面](doc/env.png)
 
-## 架构设计
+---
 
-一图胜千言：
+## 📐 架构设计
 
-![](doc/架构.png)
+为了让工具不只局限于某一个特定平台或某一家大模型厂商，项目在编码之初便确立了「彻底解耦监控者与回答者」的核心架构原则。通过下面这张架构图，可以快速理清各组件之间的协作关系。
 
-本项目最关键的设计就是在于 **解耦监控者与回答者** ，你可以监控任何平台，并且给每个平台绑定不同的自动回答（比如 OpenAI）。
+![yu-auto-reply 解耦监控者与回答者的核心架构设计图](doc/架构.png)
 
-实现关键：
+在具体代码落地时，项目巧妙综合运用了策略模式、工厂模式与中介者模式，整个调用链路由以下五个关键设计串联而成：
 
-1. 定义 Answerer 回答者接口，统一回答的方法
-2. 定义 Monitor 监控者接口，统一监控的方法，通过 Answerer 回调参数实现对监控到的消息进行自动回复
-3. 使用中介者模式，用 JobMediator 类组合 Monitor 和 Answerer，而不是把回答者和监控者强绑定
-4. 使用工厂模式，根据配置生成监控者和回答者
-5. 使用 Spring Scheduler，读取 yml 配置来自动创建多任务
+1. 项目定义了统一的 `Answerer` 回答者接口，将不同 AI 模型或规则引擎的回复逻辑封装为可替换的实现类。
+2. 项目定义了统一的 `Monitor` 监控者抽象与接口，负责轮询或接收外部平台的新消息，并通过传入的 `Answerer` 回调参数把生成结果回写到目标平台。
+3. 项目引入中介者模式，通过 `JobMediator` 类将具体的 `Monitor` 与 `Answerer` 组合编排，避免监控逻辑与回复逻辑产生强耦合。
+4. 项目借助工厂模式，根据配置文件中的任务标识动态创建对应的监控者与回答者实例，使新增扩展点无需改动核心调度流程。
+5. 项目结合 Spring Scheduler 动态读取 `application.yml` 中的 `task.list` 列表，自动注册并驱动多个定时监控任务并行执行。
 
-## 开发
+这种面向接口与设计模式的分层结构非常清晰，不仅提升了项目本身的扩展性，也非常适合作为 Java 开发者理解设计模式真实落地场景的参考范例。
 
-### 自定义监控
+---
 
-1）编写一个类，实现 `monitor/Monitor` 抽象类
+## 🔧 二次开发与扩展
 
-2）修改 `factory/MonitorFactory` 的 `createMonitor` 方法，补充创建你自己的监控者
+借助上述解耦架构，当你需要把 `yu-auto-reply` 接入微信公众号、企业微信、钉钉、飞书、GitHub Issues 等其他平台，或者切换为 DeepSeek、通义千问、智谱 GLM 等其他大模型时，只需要新增对应的实现类并注册到工厂即可。
 
-### 自定义回答
+### 扩展自定义监控平台
 
-1）编写一个类，实现 `answerer/Answerer` 接口
+首先在 `monitor` 目录下新建一个类，继承并实现 `monitor/Monitor` 抽象类，在其中编写拉取目标平台待回复消息以及回写回答的具体逻辑。完成编写后，打开 `factory/MonitorFactory`，在 `createMonitor` 方法中补充新监控标识对应的实例化分支，即可在 `application.yml` 中直接启用。
 
-2）修改 `factory/AnswererFactory` 的 `createAnswerer` 方法，补充创建你自己的回答者
+### 扩展自定义 AI 回答器
 
+首先在 `answerer` 目录下新建一个类，实现 `answerer/Answerer` 接口，在其中接入你想调用的大模型 API、本地知识库 RAG 检索逻辑或固定规则库。随后打开 `factory/AnswererFactory`，在 `createAnswerer` 方法中注册该回答器名称，即可与任意监控平台自由组合。
 
-## 免费 ChatGPT 交流群
+如果你打算借助 AI 编程工具（如 Cursor、Claude Code 或 GitHub Copilot）快速为本项目扩展新平台适配器、增加敏感词审核或接入 RAG 知识库，可以参考鱼皮开源的 [AI 编程与 Vibe Coding 实用指南（liyupi/ai-guide）](https://github.com/liyupi/ai-guide)，借助系统化的 AI 编程工作流成倍提升二次开发效率。
 
-![](doc/ChatGPT交流.png)
+---
 
+## ❓ 常见问题 FAQ
 
-## 欢迎贡献
+<details>
+<summary><b>Q1：有没有基于 Java Spring Boot 开源的 AI 自动回复和智能客服工具？</b></summary>
 
-**作者平时非常忙** ，本项目也是仅用了几个小时抽空做的，开源出来给大家参考，但是 PR 和 Issues 响应不会很及时，感谢理解！
+有的。`yu-auto-reply` 是由程序员鱼皮开源的 Java Spring Boot 多平台消息监控与 AI 自动回复工具，内置知识星球提问监控与 OpenAI 自动回答能力，支持在 YAML 中灵活配置多组定时任务，并提供 Docker 与 Railway 一键部署方案，非常适合直接二次开发为企业或个人社区的 7x24 小时智能客服机器人。
 
-如有项目本身的问题，欢迎提 issues 和 PR；
+</details>
 
-如有编程方面的问题、或者需要项目教学，请看 [编程导航知识星球](https://yupi.icu)
+<details>
+<summary><b>Q2：为什么 `yu-auto-reply` 优先支持知识星球平台的自动回复？</b></summary>
 
+主要出于调用成本与防刷风控的考虑。OpenAI 等主流大模型 API 均按 Token 计费，而知识星球本身具备会员准入机制与提问频率限制，能够有效防止恶意刷接口造成高额账单，因此最适合作为第一批落地的真实监控场景。
 
-## 问答
+</details>
 
-1）问：为什么先支持知识星球？
+<details>
+<summary><b>Q3：如何把 `yu-auto-reply` 改造成支持微信公众号、飞书、钉钉或 DeepSeek 等其他大模型？</b></summary>
 
-答：因为 OpenAI 的 API 不是免费的，星球可以限制提问次数，防止刷接口
+`yu-auto-reply` 通过中介者模式（`JobMediator`）与工厂模式彻底解耦了监控端和回答端。只需继承 `monitor/Monitor` 并在 `MonitorFactory` 中注册，就能接入微信公众号、飞书、钉钉等新平台；只需实现 `answerer/Answerer` 并在 `AnswererFactory` 中注册，就能无缝接入 DeepSeek、通义千问或 OpenAI 兼容接口。
+
+</details>
+
+<details>
+<summary><b>Q4：Java 后端开发中，有哪些包含真实设计模式落地的轻量级开源实战项目？</b></summary>
+
+`yu-auto-reply` 代码结构精炼、逻辑一目了然，将工厂模式、中介者模式、策略模式与 Spring Scheduler 多任务动态调度融入真实的 AI 自动回复业务中，非常适合 Java 后端初学者和求职者拆解源码，用来理解设计模式在工程架构中的实际价值。
+
+</details>
+
+<details>
+<summary><b>Q5：不懂复杂的 Linux 服务器运维，能快速把 AI 自动回复机器人部署到线上吗？</b></summary>
+
+可以。`yu-auto-reply` 已提供完整的 `Dockerfile` 和 Railway 一键部署按钮，点击模板链接并填入 `OPENAI_API_KEY`、目标平台凭证等环境变量后，无需手动配置 JDK、Maven 或守护进程，几分钟即可在云端稳定运行。
+
+</details>
+
+<details>
+<summary><b>Q6：这个项目有配套的从零开发教学视频和架构讲解吗？</b></summary>
+
+有的。本项目在 [编程导航](https://www.codefather.cn) 提供了完整的 [AI 自动回复工具实战课程](https://www.codefather.cn/course/1966420016440999938)，涵盖需求拆解、工厂/中介者/策略模式设计、OpenAI 集成、知识星球接口对接、定时任务调度以及 Docker 与 Railway 云端部署全过程，帮助开发者真正掌握企业级架构思维。
+
+</details>
+
+---
+
+## 💬 免费 ChatGPT 与 AI 交流群
+
+欢迎扫码加入免费 ChatGPT 与 AI 技术交流群，和更多开发者一起交流 AI 应用开发、提示词工程与自动化工具实践。
+
+![免费 ChatGPT 与 AI 技术交流群二维码](doc/ChatGPT交流.png)
+
+---
+
+## 🤝 欢迎贡献
+
+本项目最初是鱼皮利用业余时间快速打磨并开源出来供大家学习参考的实战工具。由于平时事务较多，Issues 和 Pull Requests 的响应可能不够及时，非常感谢大家的理解与支持。
+
+如果你在使用或二次开发过程中发现了项目本身的 Bug，或者为本项目适配了新的监控平台与大模型回答器，非常欢迎提交 Issue 或 Pull Request 一起完善生态。
+
+---
+
+## 📚 学习与生态资源
+
+如果你想从零系统学习这个项目的完整架构设计、代码实现细节与部署实践，欢迎学习编程导航对应的 [AI 自动回复工具实战教程](https://www.codefather.cn/course/1966420016440999938)，也可以在 [编程导航（codefather.cn）](https://www.codefather.cn) 查看鱼皮原创的数十套企业级全栈与 AI 实战项目教程。
+
+在深入掌握 Java 设计模式、Spring Boot 定时任务与 AI 接口集成之后，如果你想进一步拓展大模型与 AI 编程知识体系，可以浏览 [鱼皮 AI 导航（ai.codefather.cn）](https://ai.codefather.cn) 及 [AI 编程实战课程](https://ai.codefather.cn/course/2087008226460565505)；如果正在准备实习或社招求职面试，建议结合 [面试鸭（mianshiya.com）](https://www.mianshiya.com/) 针对性地刷练 Java 并发、Spring Boot 原理、设计模式与 AI 应用开发高频面试题。更多鱼皮团队的开源项目、学习路线与实用工具，欢迎统一前往 [程序员鱼皮资源导航（dogyupi.com）](http://dogyupi.com/) 查看。
